@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Database Chatbot</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://img.icons8.com/external-flaticons-lineal-color-flat-icons/64/external-database-100-most-used-icons-flaticons-lineal-color-flat-icons.png"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50: "#f0f9ff",
+                100: "#e0f2fe",
+                200: "#bae6fd",
+                300: "#7dd3fc",
+                400: "#38bdf8",
+                500: "#0ea5e9",
+                600: "#0284c7",
+                700: "#0369a1",
+                800: "#075985",
+                900: "#0c4a6e",
+              },
+              dark: {
+                100: "#2d3748",
+                200: "#1a202c",
+                300: "#171923",
+                800: "#1e1e1e",
+                900: "#121212",
+              },
+            },
+            animation: {
+              "bounce-slow": "bounce 1.5s infinite",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #2d3748;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4a5568;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #718096;
+      }
+      .typing-animation span {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        margin-right: 2px;
+        background-color: #a0aec0;
+        border-radius: 50%;
+        animation: typingAnimation 1.5s infinite ease-in-out;
+      }
+      .typing-animation span:nth-child(2) {
+        animation-delay: 0.3s;
+      }
+      .typing-animation span:nth-child(3) {
+        animation-delay: 0.6s;
+      }
+      @keyframes typingAnimation {
+        0%,
+        80%,
+        100% {
+          transform: scale(0);
+        }
+        40% {
+          transform: scale(1);
+        }
+      }
+      .markdown-content h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+      }
+      .markdown-content h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-top: 1rem;
+        margin-bottom: 0.5rem;
+      }
+      .markdown-content h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-top: 0.8rem;
+        margin-bottom: 0.4rem;
+      }
+      .markdown-content p {
+        margin-bottom: 0.75rem;
+      }
+      .markdown-content ul,
+      .markdown-content ol {
+        margin-left: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      .markdown-content ul {
+        list-style-type: disc;
+      }
+      .markdown-content ol {
+        list-style-type: decimal;
+      }
+      .markdown-content li {
+        margin-bottom: 0.25rem;
+      }
+      .markdown-content pre {
+        margin-bottom: 1rem;
+        padding: 0.8rem;
+        overflow-x: visible;
+        background-color: #2d3748;
+        border-radius: 0.375rem;
+      }
+      .markdown-content code {
+        font-family: monospace;
+        background-color: #2d3748;
+        padding: 0.15rem 0.3rem;
+        border-radius: 0.25rem;
+      }
+      .markdown-content table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1rem;
+      }
+      .markdown-content th,
+      .markdown-content td {
+        border: 1px solid #4a5568;
+        padding: 0.5rem;
+        text-align: left;
+      }
+      .markdown-content table thead th {
+        background-color: rgba(0, 0, 0, 0.7);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      .markdown-content th {
+        background-color: #2d3748;
+      }
+      .enhanced-loading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .loading-dots {
+        display: flex;
+        gap: 4px;
+      }
+
+      .loading-dots span {
+        display: inline-block;
+        width: 6px;
+        height: 6px;
+        background-color: #3b82f6;
+        border-radius: 50%;
+        animation: pulse-dots 1.4s infinite ease-in-out;
+      }
+
+      .loading-dots span:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .loading-dots span:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+      .loading-dots span:nth-child(3) {
+        animation-delay: 0s;
+      }
+
+      @keyframes pulse-dots {
+        0%,
+        80%,
+        100% {
+          transform: scale(0.8);
+          opacity: 0.5;
+        }
+        40% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .loading-text {
+        color: #9ca3af;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .truncation-notice {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        border-left: 4px solid #f59e0b;
+      }
+
+      .truncation-notice i {
+        color: #fef3c7;
+      }
+    </style>
+  </head>
+  <body class="bg-dark-800 text-gray-200 min-h-screen flex flex-col">
+    <header class="bg-dark-800 py-3 px-4 flex items-center justify-between">
+      <div class="flex items-center">
+        <i class="fas fa-database text-blue-300 text-2xl mr-3"></i>
+        <h1 class="text-xl font-semibold text-blue-300">Database Chatbot</h1>
+      </div>
+    </header>
+
+    <div
+      id="loadingOverlay"
+      class="fixed inset-0 bg-dark-900 bg-opacity-95 flex flex-col items-center justify-center z-50"
+    >
+      <div class="w-20 h-20 relative mb-8">
+        <div
+          class="absolute top-0 left-0 w-20 h-20 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"
+        ></div>
+        <div
+          class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-primary-500"
+        >
+          <i class="fas fa-database text-xl"></i>
+        </div>
+      </div>
+      <div class="text-2xl text-gray-200 font-medium mb-3">
+        Setting up your assistant
+      </div>
+      <div id="setupProgress" class="text-gray-400 text-center max-w-md px-6">
+        Initializing database connection...
+      </div>
+      <div class="mt-6 w-64 h-1 bg-dark-300 rounded-full overflow-hidden">
+        <div
+          id="progressBar"
+          class="h-full bg-primary-500 w-0 transition-all duration-300"
+        ></div>
+      </div>
+      <div
+        id="setupErrorContainer"
+        class="hidden mt-6 bg-red-900 bg-opacity-50 p-4 rounded-lg max-w-md"
+      >
+        <div class="text-red-200 font-medium mb-1">Error</div>
+        <div id="setupError" class="text-red-100"></div>
+      </div>
+    </div>
+
+    <div
+      id="resultsModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-40"
+    >
+      <div
+        class="bg-dark-100 rounded-lg shadow-xl max-w-5xl w-[90%] max-h-[85vh] flex flex-col"
+      >
+        <div
+          class="flex justify-between items-center p-4 border-b border-gray-700"
+        >
+          <h2 class="text-xl font-semibold text-white">Query Results</h2>
+          <button
+            id="closeResultsModal"
+            class="text-gray-400 hover:text-white transition-colors"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div id="resultsModalContent" class="p-4 flex-1 overflow-auto"></div>
+        <div class="p-4 border-t border-gray-700 flex justify-end">
+          <div
+            class="relative inline-block text-lg"
+            id="downloadOptionsContainer"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="chatContainer"
+      class="flex-1 flex flex-col max-h-[calc(100vh-60px)] hidden"
+    >
+      <div id="chatArea" class="flex-1 overflow-y-auto px-4 py-6 md:px-8">
+        <div
+          id="welcomeMessage"
+          class="flex flex-col items-center justify-center text-center py-12 md:py-20"
+        >
+          <div
+            class="w-20 h-20 bg-gradient-to-br from-primary-400 to-primary-600 rounded-full flex items-center justify-center mb-6"
+          >
+            <i class="fas fa-database text-white text-2xl"></i>
+          </div>
+          <h2 class="text-2xl md:text-3xl font-semibold text-white mb-4">
+            Welcome to Database Chatbot
+          </h2>
+          <p class="text-gray-300 max-w-xl mb-8">
+            Ask any questions about your database, request specific queries, or
+            explore your data in natural language.
+          </p>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-700 bg-dark-800 px-4 py-4 md:px-6">
+        <div class="max-w-5xl mx-auto relative">
+          <form id="messageForm" class="relative">
+            <textarea
+              id="messageInput"
+              class="w-full bg-gray-800 border border-gray-700 rounded-2xl shadow-lg py-4 px-6 text-gray-100 font-medium placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition duration-200 ease-in-out resize-none"
+              placeholder="Type your message here…"
+              rows="1"
+              style="min-height: 60px; max-height: 200px"
+              autofocus
+            ></textarea>
+            <button
+              type="submit"
+              class="absolute right-3 top-1/2 transform -translate-y-1/2 text-primary-500 hover:text-primary-400 transition-colors focus:outline-none"
+              aria-label="Send message"
+            >
+              <i class="fas fa-paper-plane text-lg"></i>
+            </button>
+          </form>
+          <div class="text-xs text-gray-500 mt-2 flex justify-between">
+            <span>Press Enter to send, Shift+Enter for new line</span>
+            <button
+              id="clearChat"
+              class="hover:text-gray-300 transition-colors"
+            >
+              <i class="fas fa-trash-alt mr-1"></i> Clear chat
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/4.0.2/marked.min.js"></script>
+
+    <script>
+      const loadingOverlay = document.getElementById("loadingOverlay");
+      const setupProgress = document.getElementById("setupProgress");
+      const progressBar = document.getElementById("progressBar");
+      const setupErrorContainer = document.getElementById(
+        "setupErrorContainer"
+      );
+      const setupError = document.getElementById("setupError");
+      const chatContainer = document.getElementById("chatContainer");
+      const chatArea = document.getElementById("chatArea");
+      const welcomeMessage = document.getElementById("welcomeMessage");
+      const messageForm = document.getElementById("messageForm");
+      const messageInput = document.getElementById("messageInput");
+      const clearChatButton = document.getElementById("clearChat");
+      const initialRows = messageInput.rows;
+      const initialHeight = messageInput.style.height;
+
+      let isWaitingForResponse = false;
+      let chatHistory = [];
+      let progress = 0;
+
+      function simulateProgress() {
+        if (progress < 90) {
+          progress += Math.random() * 10;
+          progress = Math.min(progress, 90);
+          progressBar.style.width = `${progress}%`;
+          setTimeout(simulateProgress, 500);
+        }
+      }
+
+      function checkStatus() {
+        simulateProgress();
+
+        fetch("/status")
+          .then((response) => response.json())
+          .then((data) => {
+            setupProgress.textContent = data.progress;
+
+            if (data.error) {
+              setupErrorContainer.classList.remove("hidden");
+              setupError.textContent = data.error;
+            }
+            if (data.setup_complete) {
+              if (data.ready) {
+                progress = 100;
+                progressBar.style.width = "100%";
+                setTimeout(() => {
+                  loadingOverlay.classList.add(
+                    "opacity-0",
+                    "pointer-events-none"
+                  );
+                  chatContainer.classList.remove("hidden");
+                  const messageInput = document.getElementById("messageInput");
+                  messageInput.focus();
+                  setTimeout(() => {
+                    loadingOverlay.classList.add("hidden");
+                  }, 500);
+                }, 500);
+              } else {
+                setupErrorContainer.classList.remove("hidden");
+                setupError.textContent =
+                  data.error ||
+                  "Setup completed but system is not ready. Please check the server logs.";
+              }
+            } else {
+              setTimeout(checkStatus, 1000);
+            }
+          })
+          .catch((error) => {
+            setupErrorContainer.classList.remove("hidden");
+            setupError.textContent =
+              "Error connecting to server: " + error.message;
+            setTimeout(checkStatus, 2000);
+          });
+      }
+
+      function resetTextarea() {
+        messageInput.rows = initialRows;
+        messageInput.style.height = initialHeight;
+      }
+
+      function sendMessage(messageText) {
+        if (isWaitingForResponse || !messageText.trim()) return;
+        clearChat();
+
+        addMessage("user", messageText);
+        if (welcomeMessage && welcomeMessage.parentNode === chatArea) {
+          chatArea.removeChild(welcomeMessage);
+        }
+        messageInput.value = "";
+        resetTextarea();
+        showTypingIndicator();
+        isWaitingForResponse = true;
+
+        fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: messageText }),
+        })
+          .then(async (response) => {
+            console.log(response);
+            removeTypingIndicator();
+            if (!response.ok) {
+              let errorDetail;
+              try {
+                const errorData = await response.json();
+                errorDetail = errorData.error || JSON.stringify(errorData);
+              } catch (_) {
+                errorDetail = await response.text();
+              }
+              throw new Error(
+                `Server Error ${response.status} ${response.statusText}: ${errorDetail}`
+              );
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.type === "query_results") {
+              addQueryResultMessage(data);
+            } else if (data.type === "error") {
+              addErrorMessage(data.content);
+            } else {
+              addMessage("assistant", data.content, data.response_time);
+            }
+            chatHistory.push({ role: "user", content: messageText });
+            chatHistory.push({
+              role: "assistant",
+              content:
+                data.content || data.results || "Error processing request",
+              type: data.type,
+            });
+            isWaitingForResponse = false;
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            removeTypingIndicator();
+            addErrorMessage("Failed to get response: " + error.message);
+            isWaitingForResponse = false;
+          });
+      }
+
+      function addMessage(role, content, responseTime = null) {
+        const messageContainer = document.createElement("div");
+        messageContainer.className = `max-w-5xl mx-auto px-2 py-4 ${
+          role === "user" ? "flex justify-end" : "flex justify-start"
+        }`;
+
+        const messageBubble = document.createElement("div");
+        messageBubble.className =
+          role === "user"
+            ? "bg-primary-600 text-white rounded-2xl rounded-tr-none px-4 py-3 max-w-[80%] break-words shadow-md"
+            : "bg-dark-100 text-gray-200 rounded-2xl rounded-tl-none px-4 py-3 max-w-[80%] break-words shadow-md";
+
+        if (role === "assistant") {
+          const markdownContent = document.createElement("div");
+          markdownContent.className = "markdown-content";
+          markdownContent.innerHTML = marked.parse(content);
+          markdownContent.querySelectorAll("pre code").forEach((block) => {
+            Prism.highlightElement(block);
+          });
+          messageBubble.appendChild(markdownContent);
+
+          if (responseTime !== null) {
+            const timeDisplay = document.createElement("div");
+            timeDisplay.className =
+              "text-xs text-gray-400 mt-2 flex justify-end items-center";
+            const formattedTime = formatResponseTime(responseTime);
+            timeDisplay.innerHTML = `<i class="fas fa-clock mr-1"></i> Response time: ${formattedTime}`;
+            messageBubble.appendChild(timeDisplay);
+          }
+        } else {
+          messageBubble.textContent = content;
+        }
+
+        messageContainer.appendChild(messageBubble);
+        chatArea.appendChild(messageContainer);
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+
+      function addQueryResultMessage(data) {
+        const messageContainer = document.createElement("div");
+        messageContainer.className =
+          "max-w-5xl mx-auto px-2 py-4 flex justify-start";
+
+        const resultContainer = document.createElement("div");
+        resultContainer.className =
+          "bg-dark-100 text-gray-200 rounded-2xl rounded-tl-none px-4 py-3 max-w-[90%] break-words shadow-md";
+
+        let resultCount = data.total_results || 0;
+        let displayCount = resultCount;
+
+        const isTruncated = data.is_truncated || false;
+
+        if (isTruncated) {
+          displayCount = 500;
+        }
+
+        const resultsData = {
+          results: data.results,
+          files: data.files,
+          query: data.query,
+        };
+        const resultId = "result-" + Date.now();
+        resultContainer.dataset.resultId = resultId;
+        window.queryResults = window.queryResults || {};
+        window.queryResults[resultId] = resultsData;
+        const formattedTime = formatResponseTime(data.response_time);
+
+        let truncationNoticeHTML = "";
+        if (isTruncated) {
+          truncationNoticeHTML = `
+          <div class="truncation-notice">
+            <div class="flex items-center mb-2">
+              <i class="fas fa-info-circle mr-2"></i>
+              <span class="font-semibold">Large Result Set Detected</span>
+            </div>
+            <div class="text-sm">
+              Found <strong>${resultCount}</strong> total results. Showing first <strong>500</strong> results in the preview below. 
+              Download the complete dataset using the download options.
+            </div>
+          </div>
+        `;
+        }
+
+        resultContainer.innerHTML = `
+        <div class="text-primary-400 mb-2"><i class="fas fa-database mr-1"></i> Query Results</div>
+        ${truncationNoticeHTML}
+        <div class="mb-3">
+          ${
+            isTruncated
+              ? `Showing <span class="font-semibold">${displayCount}</span> of <span class="font-semibold">${resultCount}</span> total results.`
+              : `Found <span class="font-semibold">${resultCount}</span> result${
+                  resultCount !== 1 ? "s" : ""
+                } for your query.`
+          }
+        </div>
+        <div class="flex justify-between items-center mb-3">
+          <div></div>
+          <div class="text-xs text-gray-400 flex items-center">
+            <i class="fas fa-clock mr-1"></i> Response time: ${formattedTime}
+          </div>
+        </div>
+        <div class="flex justify-end space-x-2 relative">
+          <button class="show-results-btn bg-primary-600 hover:bg-primary-700 text-white py-1 px-4 rounded text-sm transition-colors" data-result-id="${resultId}">
+            <i class="fas fa-table mr-1"></i> Show Results
+          </button>
+          <button class="download-results-btn bg-dark-200 hover:bg-dark-300 text-gray-300 py-1 px-4 rounded text-sm transition-colors" data-result-id="${resultId}">
+            <i class="fas fa-download mr-1"></i> Download ${
+              isTruncated ? "Complete " : ""
+            }Results <i class="fas fa-chevron-down ml-1"></i>
+          </button>
+        </div>
+      `;
+
+        messageContainer.appendChild(resultContainer);
+        chatArea.appendChild(messageContainer);
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        const showResultsBtn =
+          resultContainer.querySelector(".show-results-btn");
+        showResultsBtn.addEventListener("click", function () {
+          const resultId = this.dataset.resultId;
+          openResultsModal(resultId, isTruncated, resultCount);
+        });
+
+        const downloadResultsBtn = resultContainer.querySelector(
+          ".download-results-btn"
+        );
+        downloadResultsBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          let dropdown = resultContainer.querySelector(".download-dropdown");
+          if (dropdown) {
+            dropdown.classList.toggle("hidden");
+          } else {
+            dropdown = document.createElement("div");
+            dropdown.className =
+              "download-dropdown hidden absolute right-0 top-full mt-1 py-1 bg-dark-200 rounded shadow-lg z-10 min-w-[140px]";
+            const resultsData = window.queryResults[resultId];
+            const formats = [
+              { name: "EXCEL File", icon: "fa-file-excel", key: "xlsx" },
+              { name: "TEXT File", icon: "fa-file-alt", key: "txt" },
+              { name: "JSON File", icon: "fa-file-code", key: "json" },
+            ];
+            formats.forEach((format) => {
+              const link = document.createElement("a");
+              const fileName = resultsData.files[format.key];
+              link.setAttribute("href", "/Results/" + fileName);
+              link.setAttribute("download", fileName);
+              link.className =
+                "block px-4 py-2 text-sm text-gray-300 hover:bg-dark-300 hover:text-white cursor-pointer";
+              link.innerHTML = `<i class="fas ${format.icon} mr-2"></i> ${format.name}`;
+              link.addEventListener("click", function () {
+                dropdown.classList.add("hidden");
+              });
+              dropdown.appendChild(link);
+            });
+            resultContainer.style.position = "relative";
+            resultContainer.appendChild(dropdown);
+            dropdown.classList.toggle("hidden");
+          }
+        });
+      }
+
+      function openResultsModal(resultId, isTruncated = false, totalCount = 0) {
+        const resultsModal = document.getElementById("resultsModal");
+        const resultsModalContent = document.getElementById(
+          "resultsModalContent"
+        );
+        const downloadOptionsContainer = document.getElementById(
+          "downloadOptionsContainer"
+        );
+
+        const data = window.queryResults[resultId];
+        if (!data) {
+          console.error("No data found for result ID:", resultId);
+          return;
+        }
+
+        resultsModalContent.innerHTML = "";
+
+        if (isTruncated) {
+          const truncationNotice = document.createElement("div");
+          truncationNotice.className = "truncation-notice mb-4";
+          truncationNotice.innerHTML = `
+          <div class="flex items-center mb-2">
+            <i class="fas fa-info-circle mr-2"></i>
+            <span class="font-semibold">Preview Mode - Large Dataset</span>
+          </div>
+          <div class="text-sm">
+            This preview shows the first 500 of ${totalCount} total results. 
+            Download the complete files below to access all data.
+          </div>
+        `;
+          resultsModalContent.appendChild(truncationNotice);
+        }
+
+        const tabsDiv = document.createElement("div");
+        tabsDiv.className =
+          "flex justify-center gap-4 border-b border-gray-700 mb-4";
+
+        const summaryTab = document.createElement("button");
+        summaryTab.className =
+          "py-2 px-4 text-primary-400 border-b-2 border-primary-500 font-medium";
+        summaryTab.innerHTML = `<i class="fas fa-list-ul mr-1"></i> ${
+          isTruncated ? "Preview" : "Summary"
+        }`;
+        summaryTab.dataset.tab = "summary";
+
+        const tableTab = document.createElement("button");
+        tableTab.className =
+          "py-2 px-4 text-gray-400 hover:text-gray-200 font-medium";
+        tableTab.innerHTML = `<i class="fas fa-table mr-1"></i> ${
+          isTruncated ? "Table Preview" : "Table"
+        }`;
+        tableTab.dataset.tab = "table";
+
+        tabsDiv.appendChild(summaryTab);
+        tabsDiv.appendChild(tableTab);
+
+        const summaryContent = document.createElement("div");
+        summaryContent.className = "tab-content summary-view";
+
+        if (data.files && data.files.txt) {
+          summaryContent.innerHTML =
+            '<div class="py-4 text-center text-gray-400">Loading content...</div>';
+          fetch(`/Results/${data.files.txt}`)
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Could not load text content");
+              }
+              return response.text();
+            })
+            .then((textContent) => {
+              // If truncated, show only a portion of the text content as well
+              let displayContent = textContent;
+              if (isTruncated && textContent.length > 10000) {
+                displayContent =
+                  textContent.substring(0, 10000) +
+                  "\n\n... [Content truncated for preview. Download the complete file to see all results] ...";
+              }
+              summaryContent.innerHTML = `<pre class="whitespace-pre-wrap text-gray-300">${escapeHtml(
+                displayContent
+              )}</pre>`;
+            })
+            .catch((error) => {
+              console.error("Error loading text content:", error);
+              summaryContent.innerHTML = `
+              <div class="py-4 text-center">
+                <div class="text-yellow-500 mb-2"><i class="fas fa-exclamation-triangle mr-1"></i> Error</div>
+                <div class="text-gray-400">Could not load text content: ${error.message}</div>
+              </div>
+            `;
+            });
+        } else {
+          let summaryText =
+            typeof data.results === "string"
+              ? data.results
+              : JSON.stringify(data.results, null, 2);
+          if (isTruncated && summaryText.length > 10000) {
+            summaryText =
+              summaryText.substring(0, 10000) +
+              "\n\n... [Preview truncated. Download complete files below] ...";
+          }
+          summaryContent.innerHTML = `<pre class="whitespace-pre-wrap">${escapeHtml(
+            summaryText
+          )}</pre>`;
+        }
+
+        const tableContent = document.createElement("div");
+        tableContent.className = "tab-content table-view hidden";
+        tableContent.innerHTML =
+          '<div class="py-10 text-center text-gray-400">Loading table view...</div>';
+
+        resultsModalContent.appendChild(tabsDiv);
+        resultsModalContent.appendChild(summaryContent);
+        resultsModalContent.appendChild(tableContent);
+
+        downloadOptionsContainer.innerHTML = "";
+
+        const downloadButton = document.createElement("button");
+        downloadButton.className =
+          "flex items-center bg-dark-200 hover:bg-dark-300 text-gray-300 py-1 px-3 rounded text-sm";
+        downloadButton.innerHTML = `<i class="fas fa-download mr-1"></i> Download ${
+          isTruncated ? "Complete " : ""
+        }Results <i class="fas fa-chevron-down ml-2 text-xs"></i>`;
+
+        const dropdownContent = document.createElement("div");
+        dropdownContent.className =
+          "hidden absolute right-0 bottom-full mb-1 py-1 bg-dark-200 rounded shadow-lg z-10 min-w-[140px]";
+
+        const formats = [
+          { name: "EXCEL File", icon: "fa-file-excel", key: "xlsx" },
+          { name: "TEXT File", icon: "fa-file-alt", key: "txt" },
+          { name: "JSON File", icon: "fa-file-code", key: "json" },
+        ];
+
+        formats.forEach((format) => {
+          const link = document.createElement("a");
+          const fileName = data.files[format.key];
+          link.setAttribute("href", "/Results/" + fileName);
+          link.setAttribute("download", fileName);
+          link.className =
+            "block px-4 py-2 text-sm text-gray-300 hover:bg-dark-300 hover:text-white cursor-pointer";
+          link.innerHTML = `<i class="fas ${format.icon} mr-2"></i> ${format.name}`;
+          link.addEventListener("click", function () {
+            dropdownContent.classList.add("hidden");
+          });
+          dropdownContent.appendChild(link);
+        });
+
+        downloadButton.addEventListener("click", function () {
+          dropdownContent.classList.toggle("hidden");
+        });
+
+        downloadOptionsContainer.appendChild(downloadButton);
+        downloadOptionsContainer.appendChild(dropdownContent);
+
+        tabsDiv.addEventListener("click", function (event) {
+          if (event.target.closest("button")) {
+            const clickedTab = event.target.closest("button");
+            const tabName = clickedTab.dataset.tab;
+            tabsDiv.querySelectorAll("button").forEach((tab) => {
+              tab.className =
+                tab === clickedTab
+                  ? "py-2 px-4 text-primary-400 border-b-2 border-primary-500 font-medium"
+                  : "py-2 px-4 text-gray-400 hover:text-gray-200 font-medium";
+            });
+            resultsModalContent
+              .querySelectorAll(".tab-content")
+              .forEach((content) => {
+                content.classList.add("hidden");
+              });
+            resultsModalContent
+              .querySelector(`.${tabName}-view`)
+              .classList.remove("hidden");
+            if (tabName === "table" && !tableContent.dataset.loaded) {
+              loadTableView(data, tableContent);
+            }
+          }
+        });
+
+        resultsModal.classList.remove("hidden");
+      }
+
+      function loadTableView(data, tableContainer) {
+        try {
+          let jsonResults;
+          if (typeof data.results === "object") {
+            jsonResults = data.results;
+          } else {
+            try {
+              jsonResults = JSON.parse(data.results);
+            } catch (e) {
+              const jsonMatch = data.results.match(/(\[.*\]|\{.*\})/s);
+              if (jsonMatch) {
+                jsonResults = JSON.parse(jsonMatch[0]);
+              } else {
+                throw new Error("No valid JSON found in results");
+              }
+            }
+          }
+          if (!Array.isArray(jsonResults)) {
+            if (typeof jsonResults === "object") {
+              jsonResults = [jsonResults];
+            } else {
+              throw new Error("Results are not in a tabular format");
+            }
+          }
+          if (jsonResults.length === 0) {
+            tableContainer.innerHTML =
+              '<div class="py-10 text-center text-gray-400">No data available</div>';
+            tableContainer.dataset.loaded = "true";
+            return;
+          }
+
+          function flattenObject(obj, prefix = "") {
+            const flattened = {};
+            for (const key in obj) {
+              if (obj.hasOwnProperty(key)) {
+                const value = obj[key];
+                const newKey = prefix ? `${prefix}.${key}` : key;
+                if (value === null || value === undefined) {
+                  flattened[newKey] = "";
+                } else if (Array.isArray(value)) {
+                  if (value.length === 0) {
+                    flattened[newKey] = "[]";
+                  } else if (
+                    typeof value[0] === "object" &&
+                    value[0] !== null
+                  ) {
+                    flattened[newKey] = `[${value.length} items]`;
+                  } else {
+                    flattened[newKey] = value.join(", ");
+                  }
+                } else if (typeof value === "object") {
+                  if ("$oid" in value) {
+                    flattened[newKey] = value.$oid;
+                  } else if ("$date" in value) {
+                    flattened[newKey] = new Date(value.$date).toLocaleString();
+                  } else {
+                    Object.assign(flattened, flattenObject(value, newKey));
+                  }
+                } else {
+                  flattened[newKey] = value;
+                }
+              }
+            }
+            return flattened;
+          }
+
+          const flattenedResults = jsonResults.map((result) =>
+            flattenObject(result)
+          );
+          const allKeys = new Set();
+          flattenedResults.forEach((obj) => {
+            Object.keys(obj).forEach((key) => allKeys.add(key));
+          });
+          const headers = Array.from(allKeys).sort();
+
+          const table = document.createElement("table");
+          table.className = "min-w-full bg-dark-200 rounded-lg";
+          table.innerHTML = `
+          <thead>
+            <tr class="bg-dark-300 text-left">
+              ${headers
+                .map(
+                  (header) =>
+                    `<th class="py-2 px-3 text-xs uppercase text-gray-400">${escapeHtml(
+                      header
+                    )}</th>`
+                )
+                .join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${flattenedResults
+              .map(
+                (row, i) => `
+                <tr class="${i % 2 === 0 ? "bg-dark-200" : "bg-dark-300"}">
+                  ${headers
+                    .map((header) => {
+                      let cellValue = row[header];
+                      let displayValue =
+                        cellValue === null || cellValue === undefined
+                          ? ""
+                          : String(cellValue);
+                      if (displayValue.length > 100) {
+                        displayValue = displayValue.substring(0, 97) + "...";
+                      }
+                      return `<td class="py-2 px-3 text-sm text-gray-300">${escapeHtml(
+                        displayValue
+                      )}</td>`;
+                    })
+                    .join("")}
+                </tr>
+              `
+              )
+              .join("")}
+          </tbody>
+        `;
+
+          tableContainer.innerHTML = "";
+          tableContainer.appendChild(table);
+          tableContainer.dataset.loaded = "true";
+        } catch (error) {
+          console.error("Error creating table view:", error);
+          tableContainer.innerHTML = `
+          <div class="py-4 text-center">
+            <div class="text-yellow-500 mb-2"><i class="fas fa-exclamation-triangle mr-1"></i> Error</div>
+            <div class="text-gray-400">Could not display results in table format: ${error.message}</div>
+          </div>
+        `;
+          tableContainer.dataset.loaded = "true";
+        }
+      }
+
+      function showTypingIndicator() {
+        const typingContainer = document.createElement("div");
+        typingContainer.className =
+          "max-w-5xl mx-auto px-2 py-4 flex justify-start";
+        typingContainer.id = "typingIndicator";
+
+        const typingBubble = document.createElement("div");
+        typingBubble.className =
+          "bg-dark-100 text-gray-200 rounded-2xl rounded-tl-none px-4 py-3 shadow-md";
+
+        const loadingContainer = document.createElement("div");
+        loadingContainer.className = "enhanced-loading";
+
+        const loadingText = document.createElement("div");
+        loadingText.className = "loading-text";
+        loadingText.textContent = "Processing your query";
+
+        const dotsContainer = document.createElement("div");
+        dotsContainer.className = "loading-dots";
+        dotsContainer.innerHTML = "<span></span><span></span><span></span>";
+
+        loadingContainer.appendChild(dotsContainer);
+        loadingContainer.appendChild(loadingText);
+        typingBubble.appendChild(loadingContainer);
+        typingContainer.appendChild(typingBubble);
+        chatArea.appendChild(typingContainer);
+        chatArea.scrollTop = chatArea.scrollHeight;
+
+        let loadingMessages = [
+          "Processing your query",
+          "Analyzing database",
+          "Fetching results",
+          "Preparing response",
+        ];
+        let messageIndex = 0;
+
+        const loadingInterval = setInterval(() => {
+          if (document.getElementById("typingIndicator")) {
+            messageIndex = (messageIndex + 1) % loadingMessages.length;
+            loadingText.textContent = loadingMessages[messageIndex];
+          } else {
+            clearInterval(loadingInterval);
+          }
+        }, 3000);
+
+        typingContainer.dataset.loadingInterval = loadingInterval;
+      }
+      function removeTypingIndicator() {
+        const typingIndicator = document.getElementById("typingIndicator");
+        if (typingIndicator) {
+          const intervalId = typingIndicator.dataset.loadingInterval;
+          if (intervalId) {
+            clearInterval(parseInt(intervalId));
+          }
+          typingIndicator.remove();
+        }
+      }
+
+      function addErrorMessage(errorText) {
+        const messageContainer = document.createElement("div");
+        messageContainer.className =
+          "max-w-5xl mx-auto px-2 py-4 flex justify-start";
+        const messageBubble = document.createElement("div");
+        messageBubble.className =
+          "bg-red-900 bg-opacity-50 text-red-100 rounded-2xl rounded-tl-none px-4 py-3 max-w-[80%] break-words shadow-md";
+        const errorIcon = document.createElement("i");
+        errorIcon.className = "fas fa-exclamation-circle mr-2";
+        const errorMessage = document.createElement("span");
+        errorMessage.textContent = errorText;
+        messageBubble.appendChild(errorIcon);
+        messageBubble.appendChild(errorMessage);
+        messageContainer.appendChild(messageBubble);
+        chatArea.appendChild(messageContainer);
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function autoResizeTextarea() {
+        messageInput.style.height = "auto";
+        messageInput.style.height = messageInput.scrollHeight + "px";
+      }
+
+      function formatResponseTime(seconds) {
+        if (seconds < 1) {
+          return `${Math.round(seconds * 1000)}ms`;
+        } else if (seconds < 60) {
+          return `${seconds.toFixed(1)}s`;
+        } else {
+          const minutes = Math.floor(seconds / 60);
+          const remainingSeconds = Math.round(seconds % 60);
+          return `${minutes}m ${remainingSeconds}s`;
+        }
+      }
+
+      function clearChat() {
+        while (chatArea.firstChild) {
+          chatArea.removeChild(chatArea.firstChild);
+        }
+        chatArea.appendChild(welcomeMessage);
+        chatHistory = [];
+        if (window.queryResults) {
+          window.queryResults = {};
+        }
+        if (window.gc) {
+          window.gc();
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", function () {
+        checkStatus();
+
+        messageForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          sendMessage(messageInput.value);
+        });
+
+        messageInput.addEventListener("input", autoResizeTextarea);
+
+        messageInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            messageForm.dispatchEvent(new Event("submit"));
+          }
+        });
+
+        clearChatButton.addEventListener("click", clearChat);
+      });
+
+      document.addEventListener("click", function (e) {
+        if (
+          e.target.id === "closeResultsModal" ||
+          e.target.closest("#closeResultsModal")
+        ) {
+          document.getElementById("resultsModal").classList.add("hidden");
+        }
+      });
+
+      document
+        .getElementById("resultsModal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) {
+            this.classList.add("hidden");
+          }
+        });
+
+      document.addEventListener("click", function (event) {
+        const downloadOptionsContainer = document.getElementById(
+          "downloadOptionsContainer"
+        );
+        if (
+          downloadOptionsContainer &&
+          !downloadOptionsContainer.contains(event.target)
+        ) {
+          const dropdown = downloadOptionsContainer.querySelector("div");
+          if (dropdown) dropdown.classList.add("hidden");
+        }
+      });
+
+      document.addEventListener("click", function (e) {
+        document
+          .querySelectorAll(".download-dropdown")
+          .forEach(function (dropdown) {
+            if (
+              !dropdown.contains(e.target) &&
+              !e.target.closest(".download-results-btn")
+            ) {
+              dropdown.classList.add("hidden");
+            }
+          });
+      });
+    </script>
+  </body>
+</html>
